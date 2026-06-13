@@ -1,0 +1,1 @@
+ALTER TABLE "menu_items" ADD COLUMN "dietary_tags" json DEFAULT '[]'::json NOT NULL;

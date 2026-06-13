@@ -1,0 +1,14 @@
+{
+  "name": "quinta",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter main dev",
+    "dev:blog": "pnpm --filter blog dev",
+    "dev:landing": "pnpm --filter landing dev",
+    "build": "pnpm --filter main build",
+    "build:blog": "pnpm --filter blog build",
+    "build:landing": "pnpm --filter landing build",
+    "db:generate": "pnpm --filter main db:generate",
+    "db:migrate": "pnpm --filter main db:migrate"
+  }
+}

@@ -1,0 +1,698 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif: var(--font-ibm-plex-serif), "IBM Plex Serif", Georgia, serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-bg: #f6f3ec;
+  --color-bg-2: #efebe2;
+  --color-bg-3: #e6e1d4;
+  --color-surface: #fbf9f4;
+  --color-fg: #1a1816;
+  --color-fg-2: #44403a;
+  --color-fg-3: #7a766d;
+  --color-fg-4: #a8a397;
+  --color-accent: oklch(0.58 0.16 32);
+  --color-ok: oklch(0.55 0.10 150);
+  --color-warn: oklch(0.70 0.13 75);
+  --color-danger: oklch(0.55 0.18 25);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(26, 24, 22, 0.04), 0 1px 3px rgba(26, 24, 22, 0.06);
+  --shadow-md: 0 2px 6px rgba(26, 24, 22, 0.06), 0 8px 24px rgba(26, 24, 22, 0.08);
+  --shadow-lg: 0 12px 40px rgba(26, 24, 22, 0.12);
+}
+
+/* Raw CSS custom properties — used directly in inline styles and legacy selectors */
+:root {
+  --bg: #f6f3ec;
+  --bg-2: #efebe2;
+  --bg-3: #e6e1d4;
+  --surface: #fbf9f4;
+  --fg: #1a1816;
+  --fg-2: #44403a;
+  --fg-3: #7a766d;
+  --fg-4: #a8a397;
+  --hairline: rgba(26, 24, 22, 0.09);
+  --hairline-2: rgba(26, 24, 22, 0.16);
+  --accent: oklch(0.58 0.16 32);
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.58 0.16 32 / 0.10);
+  --ok: oklch(0.55 0.10 150);
+  --warn: oklch(0.70 0.13 75);
+  --danger: oklch(0.55 0.18 25);
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+  --shadow-sm: 0 1px 2px rgba(26, 24, 22, 0.04), 0 1px 3px rgba(26, 24, 22, 0.06);
+  --shadow-md: 0 2px 6px rgba(26, 24, 22, 0.06), 0 8px 24px rgba(26, 24, 22, 0.08);
+  --shadow-lg: 0 12px 40px rgba(26, 24, 22, 0.12);
+}
+
+/* Dark mode tokens — applied by OS preference OR by [data-theme="dark"] on <html> */
+.dark-tokens {
+  --bg: #161412;
+  --bg-2: #1e1c19;
+  --bg-3: #252320;
+  --surface: #1a1816;
+  --fg: #f0ece3;
+  --fg-2: #bfb9ae;
+  --fg-3: #8a8278;
+  --fg-4: #5a5450;
+  --hairline: rgba(240, 236, 227, 0.09);
+  --hairline-2: rgba(240, 236, 227, 0.16);
+  --accent: oklch(0.65 0.16 32);
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.65 0.16 32 / 0.15);
+  --ok: oklch(0.65 0.10 150);
+  --warn: oklch(0.75 0.13 75);
+  --danger: oklch(0.65 0.18 25);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.48);
+}
+
+/* OS-level dark (unless user has manually chosen light) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161412;
+    --bg-2: #1e1c19;
+    --bg-3: #252320;
+    --surface: #1a1816;
+    --fg: #f0ece3;
+    --fg-2: #bfb9ae;
+    --fg-3: #8a8278;
+    --fg-4: #5a5450;
+    --hairline: rgba(240, 236, 227, 0.09);
+    --hairline-2: rgba(240, 236, 227, 0.16);
+    --accent: oklch(0.65 0.16 32);
+    --accent-ink: #ffffff;
+    --accent-soft: oklch(0.65 0.16 32 / 0.15);
+    --ok: oklch(0.65 0.10 150);
+    --warn: oklch(0.75 0.13 75);
+    --danger: oklch(0.65 0.18 25);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.32);
+    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.48);
+  }
+}
+
+/* Manual dark override (user toggled, stored in localStorage) */
+:root[data-theme="dark"] {
+  --bg: #161412;
+  --bg-2: #1e1c19;
+  --bg-3: #252320;
+  --surface: #1a1816;
+  --fg: #f0ece3;
+  --fg-2: #bfb9ae;
+  --fg-3: #8a8278;
+  --fg-4: #5a5450;
+  --hairline: rgba(240, 236, 227, 0.09);
+  --hairline-2: rgba(240, 236, 227, 0.16);
+  --accent: oklch(0.65 0.16 32);
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.65 0.16 32 / 0.15);
+  --ok: oklch(0.65 0.10 150);
+  --warn: oklch(0.75 0.13 75);
+  --danger: oklch(0.65 0.18 25);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20), 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.24), 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.48);
+}
+
+/* Manual light override (user toggled while OS is dark) */
+:root[data-theme="light"] {
+  --bg: #f6f3ec;
+  --bg-2: #efebe2;
+  --bg-3: #e6e1d4;
+  --surface: #fbf9f4;
+  --fg: #1a1816;
+  --fg-2: #44403a;
+  --fg-3: #7a766d;
+  --fg-4: #a8a397;
+  --hairline: rgba(26, 24, 22, 0.09);
+  --hairline-2: rgba(26, 24, 22, 0.16);
+  --accent: oklch(0.58 0.16 32);
+  --accent-ink: #ffffff;
+  --accent-soft: oklch(0.58 0.16 32 / 0.10);
+  --ok: oklch(0.55 0.10 150);
+  --warn: oklch(0.70 0.13 75);
+  --danger: oklch(0.55 0.18 25);
+  --shadow-sm: 0 1px 2px rgba(26, 24, 22, 0.04), 0 1px 3px rgba(26, 24, 22, 0.06);
+  --shadow-md: 0 2px 6px rgba(26, 24, 22, 0.06), 0 8px 24px rgba(26, 24, 22, 0.08);
+  --shadow-lg: 0 12px 40px rgba(26, 24, 22, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Global scrollbar — matches warm cream theme ──────────────────────────
+   Webkit (Chrome, Edge, Safari): full control via pseudo-elements
+   Firefox: scrollbar-width + scrollbar-color shorthand
+   Both switch automatically when CSS variables change (light ↔ dark)       */
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fg-4) transparent;
+}
+
+/* Webkit — track */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Webkit — thumb */
+::-webkit-scrollbar-thumb {
+  background: var(--fg-4);
+  border-radius: 999px;
+  /* inset border trick: 1px transparent gap around thumb */
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-3);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--fg-2);
+  background-clip: padding-box;
+}
+
+/* Hide scrollbar utility — keeps scroll behaviour, removes visual track */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ─── Skeleton shimmer ─────────────────────────────────────── */
+@keyframes skeleton-shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--bg-2) 25%,
+    var(--bg-3) 50%,
+    var(--bg-2) 75%
+  );
+  background-size: 600px 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--r-md);
+}
+
+/* Subtle scrollbar helper class (kept for backward compat) */
+.scroll {
+  overflow: auto;
+}
+
+/* ── Responsive utilities ─────────────────────────────── */
+
+.hide-mobile { display: revert; }
+.show-mobile { display: none !important; }
+
+@media (max-width: 767px) {
+  .hide-mobile { display: none !important; }
+  .show-mobile { display: flex !important; }
+}
+
+/* ── Customer menu frame ──────────────────────────────── */
+/* Mobile: narrow card centred on a contrast background   */
+.menu-frame {
+  max-width: 480px;
+}
+
+/* Desktop (≥768px): full-screen, no card chrome          */
+@media (min-width: 768px) {
+  .menu-frame-outer {
+    background: var(--surface) !important;
+    justify-content: flex-start !important;
+  }
+  .menu-frame {
+    max-width: 100% !important;
+  }
+}
+
+/* Mobile top bar — hidden on desktop, shown on mobile */
+.mobile-topbar {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  .mobile-topbar {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+/* Admin sidebar — sticky on desktop, fixed overlay on mobile */
+.admin-sidebar {
+  /* desktop styles already in inline style; mobile overrides below */
+}
+@media (max-width: 767px) {
+  .admin-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    height: 100dvh !important;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+  .admin-sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+/* Sidebar backdrop */
+.sidebar-backdrop {
+  display: none;
+}
+@media (max-width: 767px) {
+  .sidebar-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 24, 22, 0.45);
+    z-index: 40;
+  }
+}
+
+/* Kanban board — horizontal scroll on mobile */
+.kanban-board {
+  display: grid;
+  gap: 1px;
+  background: var(--hairline);
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .kanban-board {
+    display: flex !important;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    gap: 0;
+    background: var(--hairline);
+  }
+  .kanban-board > * {
+    min-width: 280px;
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+}
+
+/* KPI 4-column grid */
+.r-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1023px) {
+  .r-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* 2-column 1.5fr/1fr grid */
+.r-grid-2-1 {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 1023px) {
+  .r-grid-2-1 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Menu 3-column layout */
+.menu-3col {
+  display: grid;
+  grid-template-columns: 200px 1fr 380px;
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  .menu-3col {
+    grid-template-columns: 200px 1fr;
+  }
+}
+@media (max-width: 639px) {
+  .menu-3col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Menu editor panel — overlay on tablet/mobile */
+.menu-editor-panel {
+  background: var(--surface);
+  overflow: auto;
+}
+@media (max-width: 1023px) {
+  .menu-editor-panel {
+    position: fixed !important;
+    right: 0;
+    top: 0;
+    height: 100dvh;
+    width: min(380px, 100vw);
+    z-index: 30;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .menu-editor-panel.open {
+    transform: translateX(0);
+  }
+}
+
+/* Tables layout */
+.tables-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  flex: 1;
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  .tables-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tables QR panel — overlay on tablet/mobile */
+.tables-qr-panel {
+  background: var(--surface);
+  overflow: auto;
+}
+@media (max-width: 1023px) {
+  .tables-qr-panel {
+    position: fixed !important;
+    right: 0;
+    top: 0;
+    height: 100dvh;
+    width: min(400px, 100vw);
+    z-index: 30;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .tables-qr-panel.open {
+    transform: translateX(0);
+  }
+}
+
+/* Panel backdrop (menu editor / tables QR) */
+.panel-backdrop {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .panel-backdrop.open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 24, 22, 0.45);
+    z-index: 29;
+  }
+}
+
+/* Staff panels */
+.staff-panel {
+  background: var(--surface);
+  overflow: auto;
+}
+@media (max-width: 1023px) {
+  .staff-panel {
+    position: fixed !important;
+    right: 0;
+    top: 0;
+    height: 100dvh;
+    width: min(360px, 100vw);
+    z-index: 30;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: var(--shadow-lg);
+  }
+  .staff-panel.open {
+    transform: translateX(0);
+  }
+}
+
+/* Staff content grid — override JS inline gridTemplateColumns on tablet/mobile */
+.staff-content-grid {
+  /* JS inline style controls columns on desktop */
+}
+@media (max-width: 1023px) {
+  .staff-content-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Staff email column — hide on mobile */
+.staff-email-col {
+  display: table-cell;
+}
+@media (max-width: 639px) {
+  .staff-email-col {
+    display: none !important;
+  }
+}
+
+/* Tables card grid — inner responsive grid */
+.tables-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+@media (max-width: 1023px) {
+  .tables-card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .tables-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 479px) {
+  .tables-card-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Menu categories column — hide on mobile, show compact select filter */
+.menu-cats-col {
+  display: block;
+}
+@media (max-width: 639px) {
+  .menu-cats-col {
+    display: none !important;
+  }
+}
+
+/* Mobile-only block elements (hidden on desktop) */
+.show-mobile-block {
+  display: none;
+}
+@media (max-width: 639px) {
+  .show-mobile-block {
+    display: block !important;
+  }
+}
+
+/* Page topbar — responsive padding and h1 size */
+.page-topbar {
+  /* defaults set by inline styles */
+}
+@media (max-width: 767px) {
+  .page-topbar {
+    padding: 14px 16px !important;
+  }
+  .page-topbar h1 {
+    font-size: 24px !important;
+  }
+  .page-topbar .topbar-meta {
+    font-size: 12px !important;
+  }
+}
+
+/* Analytics content padding */
+@media (max-width: 767px) {
+  .analytics-content {
+    padding: 16px !important;
+    gap: 14px !important;
+  }
+}
+
+/* Settings page */
+@media (max-width: 767px) {
+  .settings-content {
+    padding: 24px 16px !important;
+  }
+  .settings-title {
+    font-size: 24px !important;
+  }
+}
+
+/* Onboarding layout */
+.onboarding-layout {
+  flex-direction: row;
+}
+@media (max-width: 767px) {
+  .onboarding-layout {
+    flex-direction: column;
+    overflow-y: auto;
+    height: auto;
+    min-height: 100dvh;
+  }
+}
+
+/* Onboarding rail */
+@media (max-width: 767px) {
+  .onboarding-rail {
+    width: 100% !important;
+    flex: none !important;
+    padding: 24px 24px 20px !important;
+    min-height: auto;
+  }
+  .onboarding-rail h2 {
+    font-size: 26px !important;
+    margin: 24px 0 10px !important;
+  }
+}
+
+/* Onboarding form */
+@media (max-width: 767px) {
+  .onboarding-form {
+    padding: 32px 24px !important;
+    align-items: flex-start !important;
+  }
+}
+
+/* ── Landing page ─────────────────────────────────────────────────────────── */
+
+/* Nav links — hidden on mobile */
+.landing-nav-links {
+  display: flex;
+}
+@media (max-width: 767px) {
+  .landing-nav-links {
+    display: none !important;
+  }
+}
+
+/* Stats 4-col → 2-col → 1-col */
+.landing-stats-grid {
+  grid-template-columns: repeat(4, 1fr);
+}
+@media (max-width: 767px) {
+  .landing-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 28px !important;
+  }
+}
+@media (max-width: 479px) {
+  .landing-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Features 3-col → 2-col → 1-col */
+.landing-features-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 1023px) {
+  .landing-features-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+@media (max-width: 639px) {
+  .landing-features-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Steps 3-col → 1-col */
+.landing-steps-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 767px) {
+  .landing-steps-grid {
+    grid-template-columns: 1fr !important;
+    gap: 36px !important;
+  }
+  .landing-step-connector {
+    display: none !important;
+  }
+}
+
+/* Testimonials 3-col → 1-col */
+.landing-testimonials-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 1023px) {
+  .landing-testimonials-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Pricing 3-col → 1-col */
+.landing-pricing-grid {
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 1023px) {
+  .landing-pricing-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Footer 4-col → 2-col → 1-col */
+.landing-footer-grid {
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+}
+@media (max-width: 1023px) {
+  .landing-footer-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+@media (max-width: 639px) {
+  .landing-footer-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Mock dashboard sidebar — hidden on small screens */
+.landing-mock-sidebar {
+  display: flex;
+}
+@media (max-width: 639px) {
+  .landing-mock-sidebar {
+    display: none !important;
+  }
+}
