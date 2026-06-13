@@ -10,5 +10,14 @@
     "build:landing": "pnpm --filter landing build",
     "db:generate": "pnpm --filter main db:generate",
     "db:migrate": "pnpm --filter main db:migrate"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@whiskeysockets/baileys",
+      "esbuild",
+      "protobufjs",
+      "sharp",
+      "unrs-resolver"
+    ]
   }
 }
