@@ -11,6 +11,8 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { Spinner } from "@/components/ui/spinner";
 
 type StaffRole = "admin" | "staff";
 
@@ -38,6 +40,7 @@ export default function StaffPage() {
   const queryClient = useQueryClient();
   const [showInvite, setShowInvite] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [deleteTargetStaff, setDeleteTargetStaff] = useState<StaffMember | null>(null);
 
   // Invite form
   const [inviteFullName, setInviteFullName] = useState("");
@@ -103,6 +106,7 @@ export default function StaffPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.STAFF.LIST });
       setSelectedId(null);
+      setDeleteTargetStaff(null);
     },
   });
 
@@ -406,15 +410,13 @@ export default function StaffPage() {
                 EDIT MEMBER
               </span>
               <div style={{ display: "flex", gap: 4 }}>
-                <button
-                  onClick={() => {
-                    if (confirm(`Remove ${selected.fullName || selected.email}? This cannot be undone.`))
-                      removeMember.mutate(selected.id);
-                  }}
-                  style={{ padding: 6, borderRadius: "var(--r-sm)", border: "1px solid var(--hairline)", background: "transparent", cursor: "pointer", color: "var(--danger)" }}
-                >
-                  <Icon name="trash" size={14} />
-                </button>
+                  <button
+                    onClick={() => setDeleteTargetStaff(selected)}
+                    disabled={removeMember.isPending && deleteTargetStaff?.id === selected.id}
+                    style={{ padding: 6, borderRadius: "var(--r-sm)", border: "1px solid var(--hairline)", background: "transparent", cursor: (removeMember.isPending && deleteTargetStaff?.id === selected.id) ? "not-allowed" : "pointer", color: "var(--danger)" }}
+                  >
+                    {removeMember.isPending && deleteTargetStaff?.id === selected.id ? <Spinner size={14} /> : <Icon name="trash" size={14} />}
+                  </button>
                 <button
                   onClick={() => setSelectedId(null)}
                   style={{ padding: 6, borderRadius: "var(--r-sm)", border: "1px solid var(--hairline)", background: "transparent", cursor: "pointer", color: "var(--fg-3)" }}
@@ -498,6 +500,18 @@ export default function StaffPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={!!deleteTargetStaff}
+        onClose={() => setDeleteTargetStaff(null)}
+        onConfirm={() => {
+          if (deleteTargetStaff) removeMember.mutate(deleteTargetStaff.id);
+        }}
+        title="Remove Staff Member"
+        description={`Are you sure you want to remove ${deleteTargetStaff?.fullName || deleteTargetStaff?.email}? This cannot be undone.`}
+        confirmText="Remove Member"
+        isLoading={removeMember.isPending}
+      />
     </div>
   );
 }

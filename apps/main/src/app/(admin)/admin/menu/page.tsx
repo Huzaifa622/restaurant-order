@@ -13,6 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { Spinner } from "@/components/ui/spinner";
 import type { MenuItemStatus } from "@/common/types";
 
 interface Category {
@@ -75,6 +77,9 @@ export default function MenuPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+
+  const [deleteTargetCat, setDeleteTargetCat] = useState<Category | null>(null);
+  const [deleteTargetItem, setDeleteTargetItem] = useState<MenuItem | null>(null);
 
   // Category form
   const [newCatName, setNewCatName] = useState("");
@@ -184,6 +189,7 @@ export default function MenuPage() {
       if (selectedCategoryId === id) setSelectedCategoryId(null);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MENU.CATEGORIES });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MENU.ITEMS });
+      setDeleteTargetCat(null);
     },
   });
 
@@ -297,6 +303,7 @@ export default function MenuPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.MENU.ITEMS });
       setSelectedItemId(null);
+      setDeleteTargetItem(null);
     },
   });
 
@@ -503,14 +510,13 @@ export default function MenuPage() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (confirm(`Delete "${cat.name}"? Items in this category will become uncategorized.`)) {
-                          deleteCategory.mutate(cat.id);
-                        }
+                        setDeleteTargetCat(cat);
                       }}
-                      style={{ padding: 3, borderRadius: 4, border: "none", background: "transparent", cursor: "pointer", color: "var(--danger)", lineHeight: 1 }}
+                      disabled={deleteCategory.isPending && deleteTargetCat?.id === cat.id}
+                      style={{ padding: 3, borderRadius: 4, border: "none", background: "transparent", cursor: (deleteCategory.isPending && deleteTargetCat?.id === cat.id) ? "not-allowed" : "pointer", color: "var(--danger)", lineHeight: 1 }}
                       title="Delete category"
                     >
-                      <Icon name="trash" size={12} />
+                      {deleteCategory.isPending && deleteTargetCat?.id === cat.id ? <Spinner size={12} /> : <Icon name="trash" size={12} />}
                     </button>
                   </div>
                 ) : (
@@ -540,9 +546,10 @@ export default function MenuPage() {
                   size="sm"
                   variant="primary"
                   onClick={() => newCatName.trim() && createCategory.mutate(newCatName.trim())}
+                  disabled={createCategory.isPending}
                   style={{ flex: 1, fontSize: 11 }}
                 >
-                  Add
+                  {createCategory.isPending ? <Spinner size={12} /> : "Add"}
                 </Button>
                 <Button
                   size="sm"
@@ -829,18 +836,22 @@ export default function MenuPage() {
                 <div style={{ display: "flex", gap: 4 }}>
                   <button
                     onClick={() => {
-                      if (confirm("Delete this item?")) deleteItem.mutate(selectedItem.id);
+                      if (selectedItem) setDeleteTargetItem(selectedItem);
                     }}
+                    disabled={deleteItem.isPending && deleteTargetItem?.id === selectedItem.id}
                     style={{
                       padding: 6,
                       borderRadius: "var(--r-sm)",
                       border: "1px solid var(--hairline)",
                       background: "transparent",
-                      cursor: "pointer",
+                      cursor: (deleteItem.isPending && deleteTargetItem?.id === selectedItem.id) ? "not-allowed" : "pointer",
                       color: "var(--danger)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    <Icon name="trash" size={15} />
+                    {deleteItem.isPending && deleteTargetItem?.id === selectedItem.id ? <Spinner size={15} /> : <Icon name="trash" size={15} />}
                   </button>
                   <button
                     onClick={() => setSelectedItemId(null)}
@@ -1285,6 +1296,30 @@ export default function MenuPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={!!deleteTargetCat}
+        onClose={() => setDeleteTargetCat(null)}
+        onConfirm={() => {
+          if (deleteTargetCat) deleteCategory.mutate(deleteTargetCat.id);
+        }}
+        title="Delete Category"
+        description={`Delete "${deleteTargetCat?.name}"? Items in this category will become uncategorized.`}
+        confirmText="Delete Category"
+        isLoading={deleteCategory.isPending}
+      />
+
+      <ConfirmModal
+        isOpen={!!deleteTargetItem}
+        onClose={() => setDeleteTargetItem(null)}
+        onConfirm={() => {
+          if (deleteTargetItem) deleteItem.mutate(deleteTargetItem.id);
+        }}
+        title="Delete Item"
+        description={`Are you sure you want to delete "${deleteTargetItem?.name}"?`}
+        confirmText="Delete Item"
+        isLoading={deleteItem.isPending}
+      />
     </div>
   );
 }

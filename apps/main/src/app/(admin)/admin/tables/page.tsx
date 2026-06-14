@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { Spinner } from "@/components/ui/spinner";
 
 interface RestaurantTable {
   id: string;
@@ -32,6 +34,7 @@ export default function TablesPage() {
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filterArea, setFilterArea] = useState<string | null>(null);
+  const [deleteTargetTable, setDeleteTargetTable] = useState<RestaurantTable | null>(null);
 
   // Edit state
   const [editDisplayName, setEditDisplayName] = useState("");
@@ -121,6 +124,7 @@ export default function TablesPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TABLES.LIST });
       setSelectedId(null);
+      setDeleteTargetTable(null);
     },
   });
 
@@ -444,8 +448,8 @@ export default function TablesPage() {
                       style={{ width: 60 }}
                     />
                   </div>
-                  <Button variant="primary" size="sm" onClick={() => newNumber && createTable.mutate()}>
-                    Create
+                  <Button variant="primary" size="sm" disabled={createTable.isPending} onClick={() => newNumber && createTable.mutate()}>
+                    {createTable.isPending ? <><Spinner size={13} /> Creating…</> : "Create"}
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => setShowNewTable(false)}>
                     Cancel
@@ -738,10 +742,9 @@ export default function TablesPage() {
 
             <button
               onClick={() => {
-                if (confirm(`Delete ${selected.displayName || `Table ${selected.number}`}?`)) {
-                  deleteTable.mutate(selected.id);
-                }
+                if (selected) setDeleteTargetTable(selected);
               }}
+              disabled={deleteTable.isPending && deleteTargetTable?.id === selected.id}
               style={{
                 marginTop: 16,
                 width: "100%",
@@ -750,7 +753,7 @@ export default function TablesPage() {
                 borderRadius: "var(--r-sm)",
                 background: "transparent",
                 color: "var(--danger)",
-                cursor: "pointer",
+                cursor: (deleteTable.isPending && deleteTargetTable?.id === selected.id) ? "not-allowed" : "pointer",
                 fontSize: 12,
                 display: "flex",
                 alignItems: "center",
@@ -758,7 +761,7 @@ export default function TablesPage() {
                 gap: 6,
               }}
             >
-              <Icon name="trash" size={13} /> Delete table
+              {deleteTable.isPending && deleteTargetTable?.id === selected.id ? <Spinner size={13} /> : <Icon name="trash" size={13} />} Delete table
             </button>
           </div>
         ) : (
@@ -779,6 +782,18 @@ export default function TablesPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={!!deleteTargetTable}
+        onClose={() => setDeleteTargetTable(null)}
+        onConfirm={() => {
+          if (deleteTargetTable) deleteTable.mutate(deleteTargetTable.id);
+        }}
+        title="Delete Table"
+        description={`Are you sure you want to delete ${deleteTargetTable?.displayName || `Table ${deleteTargetTable?.number}`}? This cannot be undone.`}
+        confirmText="Delete Table"
+        isLoading={deleteTable.isPending}
+      />
     </div>
   );
 }

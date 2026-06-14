@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/axios";
 import { ROUTES } from "@/common/constants/routes";
@@ -8,6 +8,7 @@ import { Wordmark } from "@/components/ui/wordmark";
 import { Icon } from "@/components/ui/icon";
 import { useTheme } from "@/hooks/use-theme";
 import { PasswordInput } from "@/components/ui/password-input";
+import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,7 +16,47 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true); // start as true while we check auth
+
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const supabase = getSupabaseBrowserClient();
+        const { data: { session }, error } = await supabase.auth.getSession();
+        
+        if (session?.user) {
+          // Verify iron-session is still active
+          try {
+            await api.get("/auth/me");
+            
+            // If active, fetch their role
+            const { data: profileData } = await supabase
+              .from("profiles")
+              .select("role")
+              .eq("id", session.user.id)
+              .single();
+
+            const profile = profileData as { role?: string } | null;
+
+            if (profile?.role === "staff") {
+              router.replace(ROUTES.STAFF.ORDERS);
+              return;
+            } else {
+              router.replace(ROUTES.ADMIN.ORDERS);
+              return;
+            }
+          } catch (meErr) {
+            // iron-session missing/expired. Clear supabase session.
+            await supabase.auth.signOut();
+          }
+        }
+      } catch (err) {
+        // ignore and let them log in
+      }
+      setLoading(false);
+    }
+    checkAuth();
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

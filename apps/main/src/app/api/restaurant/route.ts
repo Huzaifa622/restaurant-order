@@ -90,10 +90,10 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ restaurant });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Create Restaurant Error:", err);
     if (err instanceof Response) return err as NextResponse;
-    return NextResponse.json({ error: "Failed to create restaurant", details: err?.message || String(err) }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create restaurant", details: (err as Error)?.message || String(err) }, { status: 500 });
   }
 }
 

@@ -5,6 +5,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import { Icon } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { Spinner } from "@/components/ui/spinner";
 
 interface PromoCode {
   id: string;
@@ -32,6 +34,7 @@ export default function PromoCodesPage() {
   const qc = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PromoCode | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState("");
 
@@ -87,7 +90,10 @@ export default function PromoCodesPage() {
     mutationFn: async (id: string) => {
       await api.delete(`/promo-codes/${id}`);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["promo-codes"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["promo-codes"] });
+      setDeleteTarget(null);
+    },
   });
 
   function openCreate() {
@@ -374,20 +380,26 @@ export default function PromoCodesPage() {
                             Edit
                           </button>
                           <button
-                            onClick={() => {
-                              if (confirm("Delete this promo code?")) deleteMutation.mutate(p.id);
-                            }}
+                            onClick={() => setDeleteTarget(p)}
+                            disabled={deleteMutation.isPending && deleteTarget?.id === p.id}
                             style={{
                               padding: "5px 8px",
                               background: "transparent",
                               border: "1px solid var(--hairline)",
                               borderRadius: "var(--r-sm)",
                               fontSize: 12,
-                              cursor: "pointer",
+                              cursor: (deleteMutation.isPending && deleteTarget?.id === p.id) ? "not-allowed" : "pointer",
                               color: "var(--fg-3)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
                             }}
                           >
-                            <Icon name="trash" size={12} />
+                            {deleteMutation.isPending && deleteTarget?.id === p.id ? (
+                              <Spinner size={12} />
+                            ) : (
+                              <Icon name="trash" size={12} />
+                            )}
                           </button>
                         </div>
                       </td>
@@ -678,6 +690,18 @@ export default function PromoCodesPage() {
           </div>
         </>
       )}
+
+      <ConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+        }}
+        title="Delete Promo Code"
+        description={`Are you sure you want to delete promo code "${deleteTarget?.code}"? This cannot be undone.`}
+        confirmText="Delete Code"
+        isLoading={deleteMutation.isPending}
+      />
     </div>
   );
 }
